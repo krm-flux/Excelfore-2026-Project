@@ -1,0 +1,29 @@
+->Downloaded PostgreSQL
+->Created a new server, followed by creating a database
+->Added columns with suitable data types and constraints
+->Inserted values.
+
+Common SQL commands i tried;
+DDL (Data Definition Language) -> 
+create table <table_name> (<attribute1> <datatype> <constraint>, …);
+alter table <table_name> ;
+Drop table <table_name> ;
+Truncate table <table_name>;
+
+DML (Data Manipulation Language) -> 
+insert into <table_name> values (<attribute1>, …); 
+Update <table_name> set <attribute> = value where <condition>;
+Delete from table <table_name> where <condition>;
+
+DQL (Data Query Language) ->
+Select <attribute> from <table_name>;  #can use conditional clauses like where, order by, group by
+
+Query Clauses:
+Where: Filters records based on specific conditions.
+Group by: Groups rows that have the same values.
+Order by: Sorts the displayed values in ascending or descending order.
+Join: Consists of Inner join and outer join(left, right and full); and also natural(works like an inner join) and cross join.
+
+Functions: 
+Aggregate (Multiple-Row) Functions: such as count, sum, avg, min/max etc.
+Scalar (Single-Row) Functions: such as upper/lower, substr, date and time functions.
