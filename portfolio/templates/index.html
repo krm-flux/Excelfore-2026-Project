@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kishore | Portfolio</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 650px;
+            margin: 50px auto;
+            padding: 0 20px;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 20px;
+        }
+
+        h1 { margin: 0 0 6px 0; color: #ffffff; }
+        header p { margin: 0; color: #888888; }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .project-card {
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 20px;
+            background: #181818;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .project-card:hover {
+            border-color: #4da6ff;
+            transform: translateY(-2px);
+        }
+
+        .project-title {
+            font-weight: 600;
+            color: #4da6ff;
+            margin-bottom: 6px;
+        }
+
+        .project-desc {
+            margin: 0;
+            color: #999999;
+            font-size: 0.9em;
+        }
+
+        /* Terminal Window */
+        #terminal-window {
+            display: none;
+            margin-top: 40px;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        #terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f1f1f;
+            padding: 8px 16px;
+            font-family: monospace;
+            font-size: 0.85em;
+            color: #888888;
+        }
+
+        #stop-btn {
+            background: none;
+            border: 1px solid #ff5f56;
+            color: #ff5f56;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #stop-btn:hover { background: #ff5f56; color: #fff; }
+
+        #terminal-body {
+            padding: 16px;
+            font-family: "Courier New", Courier, monospace;
+            color: #00ff66;
+            font-size: 0.9em;
+        }
+
+        #terminal-output {
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        #input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        #cli-input {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 1em;
+            flex: 1;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Portfolio showcase Excelfore 2026</h1>
+        <p>Below are few of the projects I have done till now.</p>
+    </header>
+
+    <main>
+        <div class="project-list">
+
+            <div class="project-card" onclick="runScript('calc(tkinter).py', 'Calculator')">
+                <div class="project-title">GUI Calculator</div>
+                <p class="project-desc">A graphical interface calculator made using tkinter module in python.</p>
+            </div>
+
+            <div class="project-card" onclick=window.open("https://docs.google.com/document/d/1GtCEU1jDZcHMSnGU-92QYVrQ12RWJZ-6Q78fAVaT6pI/edit?tab=t.8getyemg3rvq")>
+                <div class="project-title">PostgreSQL</div>
+                <p class="project-desc">Database manipulations and queries.</p>
+            </div>
+
+            <div class="project-card" onclick=window.open("https://docs.google.com/document/d/1GtCEU1jDZcHMSnGU-92QYVrQ12RWJZ-6Q78fAVaT6pI/edit?tab=t.40wdnrl5y13f")>
+                <div class="project-title">My experience with RPI</div>
+                <p class="project-desc">A minimal project where I made a bootable USB.</p>
+            </div>
+
+            <div class="project-card" onclick=window.open("https://github.com/krm-flux/Excelfore-2026-Project")>
+                <div class="project-title"> Github Profile </div>
+                <p class="project-desc">All the other projects i have done.</p>
+
+            </div>
+
+        </div>
+
+        <!-- Web Terminal View -->
+        <section id="terminal-window">
+            <div id="terminal-header">
+                <span id="terminal-label">terminal</span>
+                <button id="stop-btn" onclick="stopScript()">Stop Script</button>
+            </div>
+            <div id="terminal-body">
+                <div id="terminal-output"></div>
+                <div id="input-row">
+                    <span>&gt;</span>
+                    <input type="text" id="cli-input" placeholder="Type here and press Enter..." autocomplete="off">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const socket = io();
+        const terminalWindow = document.getElementById('terminal-window');
+        const outputDiv = document.getElementById('terminal-output');
+        const cliInput = document.getElementById('cli-input');
+        const terminalLabel = document.getElementById('terminal-label');
+
+        socket.on('terminal_output', function(msg) {
+            outputDiv.textContent += msg.data;
+            outputDiv.scrollTop = outputDiv.scrollHeight;
+        });
+
+        function runScript(filename, title) {
+            terminalWindow.style.display = 'block';
+            terminalLabel.textContent = `running: ${title}`;
+            outputDiv.textContent = "[Connecting to process...]\n";
+            terminalWindow.scrollIntoView({ behavior: 'smooth' });
+
+            socket.emit('start_project', { script: filename });
+            cliInput.focus();
+        }
+
+        cliInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const text = cliInput.value;
+                outputDiv.textContent += text + "\n";
+                socket.emit('terminal_input', { input: text });
+                cliInput.value = '';
+                outputDiv.scrollTop = outputDiv.scrollHeight;
+            }
+        });
+
+        function stopScript() {
+            socket.emit('kill_project');
+            terminalWindow.style.display = 'none';
+            outputDiv.textContent = '';
+        }
+    </script>
+</body>
+</html>
